@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vnxx</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: #e6e6e6;
+      background: #0b0b0f;
+      overflow-x: hidden;
+    }
+
+    /* Background video */
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      filter: brightness(0.55) contrast(1.05) saturate(1.1);
+      animation: zoomIn 20s infinite alternate ease-in-out;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: -1;
+      animation: fadeOverlay 6s ease-in-out infinite alternate;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1rem;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      animation: slideDown 1s ease-out;
+    }
+    nav a {
+      color: #cfcfe0;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color .3s, transform .3s;
+    }
+    nav a:hover { 
+      color: #fff; 
+      transform: scale(1.1);
+    }
+
+    /* Sections */
+    section {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 5rem 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeUp 1.5s ease-out forwards;
+    }
+    section:nth-child(2) { animation-delay: 0.3s; }
+    section:nth-child(3) { animation-delay: 0.6s; }
+    section:nth-child(4) { animation-delay: 0.9s; }
+    section:nth-child(5) { animation-delay: 1.2s; }
+    section:nth-child(6) { animation-delay: 1.5s; }
+
+    .card {
+      backdrop-filter: blur(10px);
+      background: rgba(20, 20, 28, 0.6);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      transform: scale(0.95);
+      opacity: 0;
+      animation: popIn 1.2s ease forwards;
+    }
+
+    /* Profile Header */
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .profile img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.15);
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .profile img:hover { transform: rotate(6deg) scale(1.1); }
+    .profile-info h1 {
+      margin: 0;
+      font-size: 2rem;
+      animation: glow 3s infinite alternate ease-in-out;
+    }
+    .profile-info p {
+      margin: 0.2rem 0 0;
+      color: #aaa;
+    }
+
+    /* Skills grid */
+    .skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .skill {
+      background: rgba(255,255,255,0.05);
+      padding: 1rem;
+      border-radius: 0.75rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1.2s ease forwards;
+    }
+    .skills .skill:nth-child(1) { animation-delay: 0.3s; }
+    .skills .skill:nth-child(2) { animation-delay: 0.6s; }
+
+    /* Projects */
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .project {
+      background: rgba(255,255,255,0.05);
+      padding: 1.2rem;
+      border-radius: 1rem;
+      text-align: left;
+      transition: transform .4s, box-shadow .4s;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1.4s ease forwards;
+    }
+    .project:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+    }
+
+    /* Contact */
+    form {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    input, textarea, button {
+      padding: 0.8rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    input, textarea {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+    input:focus, textarea:focus {
+      background: rgba(255,255,255,0.15);
+      transform: scale(1.02);
+      outline: none;
+    }
+    button {
+      background: #333;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { 
+      background: #555; 
+      transform: scale(1.05);
+    }
+
+    /* Footer */
+    footer {
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #999;
+      background: rgba(0,0,0,0.6);
+      animation: fadeIn 2s ease;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes slideDown {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #555, 0 0 10px #333; }
+      to { text-shadow: 0 0 20px #fff, 0 0 40px #888; }
+    }
+    @keyframes zoomIn {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+    @keyframes fadeOverlay {
+      from { background: rgba(0,0,0,0.65); }
+      to { background: rgba(0,0,0,0.75); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background video -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="wallpaper.mp4" type="video/mp4">
+  </video>
+  <div class="overlay"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <section id="home">
+    <div class="card profile">
+      <img src="pfp.png" alt="Profile Picture">
+      <div class="profile-info">
+        <h1>vnxx</h1>
+        <p>@vnxx.lol</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="card">
+      <h2>About Me</h2>
+      <p>
+•14<br>
+•retired dev<br>
+•700$ + made
+      </p>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="card">
+      <h2>Skills</h2>
+      <div class="skills">
+        <div class="skill">graphic design</div>
+        <div class="skill">shit CS2 player</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="card">
+      <h2>Projects</h2>
+      <div class="projects">
+        <div class="project">
+          <h3>vnxx</h3>
+          <p>vnxx is the site your on now. we dont know what were going to do with this site yet</p>
+        </div>
+        <div class="project">
+          <h3>tools</h3>
+          <p>tools in python mostly just random tools with no meaning</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="card">
+      <h2>Contact Me</h2>
+      <p>Want to get in touch? Send me a message below:</p>
+      <form>
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <textarea rows="4" placeholder="Your Message"></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> vnxx — All rights reserved.
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
